@@ -28,29 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         // Handle image upload
         $imagePath = null;
-        if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-            $maxSize = 5 * 1024 * 1024; // 5MB
-            
-            if (!in_array($_FILES['image']['type'], $allowedTypes)) {
-                $errors[] = "Invalid image type. Only JPEG, PNG, GIF, and WebP are allowed.";
-            } elseif ($_FILES['image']['size'] > $maxSize) {
-                $errors[] = "Image size exceeds 5MB limit.";
+        if (!empty($_FILES['image']['name']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $uploadDir = __DIR__ . '/../public/assets/images/announcements/';
+            $uploadResult = handle_image_upload($_FILES['image'], $uploadDir, 'announcement');
+            if ($uploadResult['ok']) {
+                $imagePath = 'assets/images/announcements/' . $uploadResult['filename'];
             } else {
-                $uploadDir = __DIR__ . '/../public/assets/images/announcements/';
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0755, true);
-                }
-                
-                $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-                $filename = 'announcement_' . time() . '_' . uniqid() . '.' . $extension;
-                $targetPath = $uploadDir . $filename;
-                
-                if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-                    $imagePath = 'assets/images/announcements/' . $filename;
-                } else {
-                    $errors[] = "Failed to upload image.";
-                }
+                $errors[] = $uploadResult['error'];
             }
         }
         
@@ -100,7 +84,9 @@ if (!empty($_GET['delete'])) {
             }
         }
     }
-    $db->query("DELETE FROM announcements WHERE announcement_id=$del");
+    $delStmt = $db->prepare("DELETE FROM announcements WHERE announcement_id=?");
+    $delStmt->bind_param('i', $del);
+    $delStmt->execute();
     audit_log($_SESSION['user']['username'], $_SESSION['user']['user_id'], 'announcement_deleted', 'announcements', $del);
     header("Location: announcements.php?msg=deleted");
     exit;
@@ -198,7 +184,7 @@ require_once __DIR__ . '/../inc/header.php';
           ?>
             <div class="list-group-item px-0 <?= $isExpired ? 'opacity-50' : '' ?>">
               <?php if (!empty($a['image'])): ?>
-                <img src="/elog_barangay/public/<?= esc($a['image']) ?>" 
+                <img src="<?= esc(public_url($a['image'])) ?>" 
                      alt="<?= esc($a['title']) ?>" 
                      class="img-fluid rounded mb-2 w-100" 
                      class="announcement-image">

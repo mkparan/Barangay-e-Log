@@ -1,6 +1,9 @@
 <?php
 // Output fixed footer using PHP to avoid parse errors when included from PHP-only context
 $year = date('Y');
+$bootstrapJsUrl = esc(public_url('assets/js/bootstrap.bundle.min.js'));
+$publicRootUrl = esc(public_url(''));
+$publicIndexUrl = esc(public_url('index.php'));
 echo <<<HTML
 </div> <!-- /container -->
 
@@ -14,7 +17,7 @@ echo <<<HTML
 </footer>
 
 <!-- Bootstrap 5 bundle (Local) -->
-<script src="/elog_barangay/public/assets/js/bootstrap.bundle.min.js"></script>
+<script src="{$bootstrapJsUrl}"></script>
 <script>
 (function() {
   const html = document.documentElement;
@@ -58,7 +61,7 @@ echo <<<HTML
   // Check if splash screen has been shown in this session
   const splashShown = sessionStorage.getItem('splash_shown');
   const currentPath = window.location.pathname;
-  const isLandingPage = currentPath.includes('public/index.php') || currentPath === '/elog_barangay/public/' || currentPath === '/elog_barangay/public/index.php' || currentPath.endsWith('/elog_barangay/') || currentPath.endsWith('/elog_barangay');
+  const isLandingPage = currentPath.includes('public/index.php') || currentPath === '{$publicRootUrl}' || currentPath === '{$publicRootUrl}/' || currentPath === '{$publicIndexUrl}' || currentPath === '/';
   
   // Only show splash screen on the landing page
   if (!splashShown && isLandingPage) {

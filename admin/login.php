@@ -65,6 +65,6 @@ require_once __DIR__ . '/../inc/header.php';
     }
   });
   </script>
-  <p class="mt-3"><a href="/elog_barangay/public/index.php">Back to public</a></p>
+  <p class="mt-3"><a href="<?= esc(public_url('index.php')) ?>">Back to public</a></p>
 </div>
 <?php require_once __DIR__ . '/../inc/footer.php'; ?>

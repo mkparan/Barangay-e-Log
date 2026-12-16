@@ -21,12 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (empty($password)) {
         $errors[] = "Password is required.";
     } else {
-        // Check if password_hash column exists, if not add it
-        $checkColumn = $db->query("SHOW COLUMNS FROM citizens LIKE 'password_hash'");
-        if ($checkColumn->num_rows == 0) {
-            $db->query("ALTER TABLE citizens ADD COLUMN password_hash VARCHAR(255) NULL AFTER email");
-        }
-        
         $stmt = $db->prepare("SELECT citizen_id, cin, first_name, last_name, is_active, is_verified, password_hash FROM citizens WHERE cin = ? LIMIT 1");
         $stmt->bind_param('s', $cin);
         $stmt->execute();
@@ -36,19 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$row['is_active']) {
                 $errors[] = "Your account has been banned. Please contact the barangay office.";
             } elseif (empty($row['password_hash'])) {
-                // If no password is set, allow login (for backward compatibility with existing accounts)
-                $_SESSION['citizen'] = [
-                    'citizen_id' => $row['citizen_id'],
-                    'cin' => $row['cin'],
-                    'name' => $row['first_name'] . ' ' . $row['last_name'],
-                    'is_verified' => (bool)$row['is_verified']
-                ];
-                audit_log($row['cin'], null, 'citizen_login', 'citizens', $row['citizen_id']);
-                header('Location: dashboard.php');
-                exit;
+                // Never allow login when password_hash is missing/empty
+                $errors[] = "This account does not have a password set. Please contact the barangay office to reset your password.";
             } elseif (!password_verify($password, $row['password_hash'])) {
                 $errors[] = "Invalid Barangay ID or password.";
             } else {
+                session_regenerate_id(true);
                 $_SESSION['citizen'] = [
                     'citizen_id' => $row['citizen_id'],
                     'cin' => $row['cin'],
@@ -108,7 +95,7 @@ require_once __DIR__ . '/../inc/header.php';
     </div>
 
     <div class="col-12 col-md-6 col-lg-7 ms-lg-auto d-flex align-items-center justify-content-center">
-        <img src="/elog_barangay/public/assets/images/logo.png" alt="Barangay Duangan Logo" class="logo-large">
+        <img src="<?= esc(public_url('assets/images/logo.png')) ?>" alt="Barangay Duangan Logo" class="logo-large">
     </div>
 </div>
 

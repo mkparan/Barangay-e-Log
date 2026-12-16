@@ -1,0 +1,5 @@
+# Prevent PHP execution in uploaded files directory
+<FilesMatch "\.(php|phtml|php[3-8]|phar|pl|py|jsp|asp|sh|cgi)$">
+    Require all denied
+</FilesMatch>
+php_flag engine off

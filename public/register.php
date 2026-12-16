@@ -28,12 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($password !== $confirmPassword) {
         $errors[] = "Passwords do not match.";
     } else {
-        // Check if password_hash column exists, if not add it
-        $checkColumn = $db->query("SHOW COLUMNS FROM citizens LIKE 'password_hash'");
-        if ($checkColumn->num_rows == 0) {
-            $db->query("ALTER TABLE citizens ADD COLUMN password_hash VARCHAR(255) NULL AFTER email");
-        }
-        
         $stmt = $db->prepare("SELECT citizen_id FROM citizens WHERE cin = ?");
         $stmt->bind_param('s', $cin);
         $stmt->execute();
@@ -55,7 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: login.php?registered=1');
                 exit;
             } else {
-                $errors[] = "DB Error: " . $stmt->error;
+                log_db_error('citizen_register', $stmt->error);
+                $errors[] = "Registration failed. Please try again.";
             }
         }
     }

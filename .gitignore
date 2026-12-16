@@ -1,3 +1,8 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
 # Documentation files to exclude
 DATABASE.md
 DOCUMENTATION_GUIDE.md

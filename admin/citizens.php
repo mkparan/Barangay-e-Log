@@ -46,12 +46,6 @@ if (isset($_GET['action'])) {
             $tempPassword = bin2hex(random_bytes(8)); // 16 character random password
             $passwordHash = password_hash($tempPassword, PASSWORD_DEFAULT);
             
-            // Check if password_hash column exists, if not add it
-            $checkColumn = $db->query("SHOW COLUMNS FROM citizens LIKE 'password_hash'");
-            if ($checkColumn->num_rows == 0) {
-                $db->query("ALTER TABLE citizens ADD COLUMN password_hash VARCHAR(255) NULL AFTER email");
-            }
-            
             // Update the citizen's password
             $stmt = $db->prepare("UPDATE citizens SET password_hash = ? WHERE citizen_id = ?");
             $stmt->bind_param('si', $passwordHash, $id);
@@ -61,7 +55,8 @@ if (isset($_GET['action'])) {
                 $_SESSION['password_reset_temp'] = $tempPassword;
                 $success = "Password reset successfully.";
             } else {
-                $errors[] = "Failed to reset password: " . $stmt->error;
+                log_db_error('admin_citizen_password_reset', $stmt->error);
+                $errors[] = "Failed to reset password. Please try again.";
             }
         }
         

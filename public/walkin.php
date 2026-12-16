@@ -106,7 +106,7 @@ $page_title = "Walk-In Kiosk - Barangay e-Log";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($page_title) ?></title>
-    <link href="/elog_barangay/public/assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= esc(public_url('assets/css/bootstrap.min.css')) ?>" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         /* Force light mode */
@@ -425,7 +425,7 @@ $page_title = "Walk-In Kiosk - Barangay e-Log";
 <div class="kiosk-container">
     <div class="kiosk-card">
         <div class="text-center mb-4">
-            <img src="/elog_barangay/public/assets/images/logo.png" alt="Barangay Logo" class="kiosk-logo">
+            <img src="<?= esc(public_url('assets/images/logo.png')) ?>" alt="Barangay Logo" class="kiosk-logo">
         </div>
         <h1 class="kiosk-title text-center">
             <i class="bi bi-building me-2"></i>Walk-In Kiosk
@@ -582,7 +582,7 @@ $page_title = "Walk-In Kiosk - Barangay e-Log";
     </div>
 </div>
 
-<script src="/elog_barangay/public/assets/js/bootstrap.bundle.min.js"></script>
+<script src="<?= esc(public_url('assets/js/bootstrap.bundle.min.js')) ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Service card selection

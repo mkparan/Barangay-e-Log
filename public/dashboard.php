@@ -100,7 +100,7 @@ foreach ($appointments as $appt) {
           ?>
             <div class="p-3 border-bottom">
               <?php if (!empty($a['image'])): ?>
-                <img src="/elog_barangay/public/<?= esc($a['image']) ?>" 
+                <img src="<?= esc(public_url($a['image'])) ?>" 
                      alt="<?= esc($a['title']) ?>" 
                      class="img-fluid rounded mb-3 w-100" 
                      class="announcement-image clickable"
@@ -133,7 +133,7 @@ foreach ($appointments as $appt) {
                       </div>
                       <?php if (!empty($a['image'])): ?>
                         <div class="mb-4">
-                          <img src="/elog_barangay/public/<?= esc($a['image']) ?>" 
+                          <img src="<?= esc(public_url($a['image'])) ?>" 
                                alt="<?= esc($a['title']) ?>" 
                                class="img-fluid rounded w-100" 
                                class="announcement-image-modal">

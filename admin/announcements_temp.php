@@ -29,8 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // DELETE HANDLER (before header output)
 if (!empty($_GET['delete'])) {
-    $del = $_GET['delete'];
-    $db->query("DELETE FROM announcements WHERE announcement_id=$del");
+    $del = (int)$_GET['delete'];
+    $delStmt = $db->prepare("DELETE FROM announcements WHERE announcement_id=?");
+    $delStmt->bind_param('i', $del);
+    $delStmt->execute();
     audit_log($_SESSION['user']['username'], $_SESSION['user']['user_id'], 'announcement_deleted', 'announcements', $del);
     header("Location: announcements.php?msg=deleted");
     exit;

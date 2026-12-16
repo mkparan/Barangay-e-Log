@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.*
+README.md
+SYSTEM_REQUIREMENTS_SPECIFICATION.md
+diagram_*.html
+*.pdf
+*.md

@@ -1,10 +1,29 @@
 <?php
 // inc/config.php
-// Update DB settings before use.
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'elog_barangay');
-define('DB_USER', 'root');
-define('DB_PASS', ''); // set your mysql root password if any
+// Database and application configuration loaded from environment variables with safe defaults.
 
-// Base URL for redirects (adjust if hosted in a subfolder)
-define('BASE_URL', '/elog_barangay/public');
+$dbHost = getenv('DB_HOST');
+$dbName = getenv('DB_NAME');
+$dbUser = getenv('DB_USER');
+$dbPass = getenv('DB_PASS');
+$dbPort = getenv('DB_PORT');
+
+define('DB_HOST', ($dbHost !== false && $dbHost !== '') ? $dbHost : 'db');
+define('DB_NAME', ($dbName !== false && $dbName !== '') ? $dbName : 'elog_barangay');
+define('DB_USER', ($dbUser !== false && $dbUser !== '') ? $dbUser : 'root');
+define('DB_PASS', ($dbPass !== false) ? $dbPass : '');
+define('DB_PORT', ($dbPort !== false && $dbPort !== '') ? (int)$dbPort : 3306);
+
+// Base URL configuration:
+// - In Docker (or root-hosted server), set BASE_URL="" (empty string) via environment.
+// - In XAMPP subfolder (/elog_barangay/...), auto-detects '/elog_barangay' if BASE_URL is not set.
+$envBaseUrl = getenv('BASE_URL');
+if ($envBaseUrl !== false) {
+    $appBaseUrl = rtrim($envBaseUrl, '/');
+} else {
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    $appBaseUrl = (strpos($scriptName, '/elog_barangay/') === 0) ? '/elog_barangay' : '';
+}
+
+define('APP_BASE_URL', $appBaseUrl);
+define('BASE_URL', APP_BASE_URL . '/public');

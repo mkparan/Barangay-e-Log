@@ -483,7 +483,7 @@ require_once __DIR__ . '/../inc/header.php';
               <td><?= esc($a['appointment_id']) ?></td>
               <td>
                 <div class="d-flex align-items-center">
-                  <img src="<?= $citizenPic ? esc('/elog_barangay/public/' . $citizenPic) : $defaultPic ?>" 
+                  <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                        alt="Profile" 
                        class="rounded-circle me-2 profile-picture-md">
                   <div>
@@ -535,7 +535,7 @@ require_once __DIR__ . '/../inc/header.php';
                           $displayCin = !empty($a['cin']) ? $a['cin'] : 'WALK-IN';
                           $defaultPic = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="40" fill="#dee2e6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="35" fill="#6c757d">' . strtoupper(substr($displayName, 0, 1)) . '</text></svg>');
                           ?>
-                          <img src="<?= $citizenPic ? esc('/elog_barangay/public/' . $citizenPic) : $defaultPic ?>" 
+                          <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                                alt="Profile" 
                                class="rounded-circle me-3 profile-picture-lg">
                           <div>

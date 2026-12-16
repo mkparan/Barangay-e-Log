@@ -571,7 +571,7 @@ if ($pendingStmt) {
           ?>
             <div class="list-group-item px-0">
               <div class="d-flex align-items-start gap-2">
-                <img src="<?= $citizenPic ? esc('/elog_barangay/public/' . $citizenPic) : $defaultPic ?>" 
+                <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                      alt="Profile" 
                      class="rounded-circle mt-1 profile-picture-sm flex-shrink-0">
                 <div class="flex-grow-1">
@@ -629,7 +629,7 @@ if ($pendingStmt) {
                 <tr>
                   <td>
                     <div class="d-flex align-items-center">
-                      <img src="<?= $citizenPic ? esc('/elog_barangay/public/' . $citizenPic) : $defaultPic ?>" 
+                      <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                            alt="Profile" 
                            class="rounded-circle me-2" 
                            class="profile-picture-sm">

@@ -1,0 +1,10 @@
+# Protect internal files and directories from direct HTTP access
+<FilesMatch "^(\.env|\.gitignore|schema\.sql|Dockerfile|docker-compose\.yml|README\.md|SYSTEM_REQUIREMENTS_SPECIFICATION\.md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^inc/ - [F,L]
+    RewriteRule ^docker/ - [F,L]
+</IfModule>

@@ -390,7 +390,7 @@ require_once __DIR__ . '/../inc/header.php';
             <td><?= esc($a['appointment_id']) ?></td>
             <td>
               <div class="d-flex align-items-center">
-                <img src="<?= $citizenPic ? esc('/elog_barangay/public/' . $citizenPic) : $defaultPic ?>" 
+                <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                      alt="Profile" 
                      class="rounded-circle me-2 profile-picture-md">
                 <span><?= esc(!empty($a['first_name']) ? $a['first_name'].' '.$a['last_name'] : ($a['walkin_name'] ?? 'Walk-In Guest')) ?></span>

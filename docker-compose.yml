@@ -1,0 +1,69 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: barangay_elog_web
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-elog_barangay}
+      DB_USER: ${DB_USER:-elog_user}
+      DB_PASS: ${DB_PASS:-elog_password}
+      BASE_URL: ${BASE_URL:-}
+    volumes:
+      - uploads_profiles:/var/www/html/public/uploads/profiles
+      - uploads_announcements:/var/www/html/public/assets/images/announcements
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - elog_network
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: barangay_elog_db
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-elog_barangay}
+      MYSQL_USER: ${DB_USER:-elog_user}
+      MYSQL_PASSWORD: ${DB_PASS:-elog_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - elog_network
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: barangay_elog_pma
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - elog_network
+    restart: unless-stopped
+
+networks:
+  elog_network:
+    driver: bridge
+
+volumes:
+  db_data:
+  uploads_profiles:
+  uploads_announcements:

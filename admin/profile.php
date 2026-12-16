@@ -25,52 +25,36 @@ $errors = [];
 $success = false;
 
 // Handle profile picture upload separately (BEFORE header output)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_picture']) && isset($_FILES['profile_picture']) && $_FILES['profile_picture']['error'] === UPLOAD_ERR_OK) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['upload_picture']) && isset($_FILES['profile_picture'])) {
     $uploadDir = __DIR__ . '/../public/uploads/profiles/';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
-    }
-    
-    $file = $_FILES['profile_picture'];
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    $maxSize = 5 * 1024 * 1024; // 5MB
-    
-    if (!in_array($file['type'], $allowedTypes)) {
-        $_SESSION['profile_error'] = "Invalid file type. Only JPEG, PNG, GIF, and WebP are allowed.";
+    $uploadResult = handle_image_upload($_FILES['profile_picture'], $uploadDir, 'admin_' . $user['user_id']);
+
+    if (!$uploadResult['ok']) {
+        $_SESSION['profile_error'] = $uploadResult['error'];
         header('Location: profile.php');
         exit;
-    } elseif ($file['size'] > $maxSize) {
-        $_SESSION['profile_error'] = "File size too large. Maximum size is 5MB.";
-        header('Location: profile.php');
+    }
+
+    // Delete old profile picture if exists
+    if (!empty($profile['profile_picture'])) {
+        $oldPath = __DIR__ . '/../public/' . ltrim($profile['profile_picture'], '/');
+        if (file_exists($oldPath)) {
+            @unlink($oldPath);
+        }
+    }
+
+    $relativePath = 'uploads/profiles/' . $uploadResult['filename'];
+    $updPic = $db->prepare("UPDATE users SET profile_picture=? WHERE user_id=?");
+    $updPic->bind_param('si', $relativePath, $user['user_id']);
+    if ($updPic->execute()) {
+        audit_log($user['username'], $user['user_id'], 'profile_picture_update', 'users', $user['user_id']);
+        header('Location: profile.php?pic_updated=1');
         exit;
     } else {
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'admin_' . $user['user_id'] . '_' . time() . '.' . $extension;
-        $filepath = $uploadDir . $filename;
-        
-        if (move_uploaded_file($file['tmp_name'], $filepath)) {
-            // Delete old profile picture if exists
-            if (!empty($profile['profile_picture']) && file_exists(__DIR__ . '/../public/' . $profile['profile_picture'])) {
-                @unlink(__DIR__ . '/../public/' . $profile['profile_picture']);
-            }
-            
-            $relativePath = 'uploads/profiles/' . $filename;
-            $updPic = $db->prepare("UPDATE users SET profile_picture=? WHERE user_id=?");
-            $updPic->bind_param('si', $relativePath, $user['user_id']);
-            if ($updPic->execute()) {
-                audit_log($user['username'], $user['user_id'], 'profile_picture_update', 'users', $user['user_id']);
-                header('Location: profile.php?pic_updated=1');
-                exit;
-            } else {
-                $_SESSION['profile_error'] = "DB Error: " . $updPic->error;
-                header('Location: profile.php');
-                exit;
-            }
-        } else {
-            $_SESSION['profile_error'] = "Failed to upload profile picture.";
-            header('Location: profile.php');
-            exit;
-        }
+        log_db_error('admin_profile_picture_update', $updPic->error);
+        $_SESSION['profile_error'] = "Failed to update profile picture. Please try again.";
+        header('Location: profile.php');
+        exit;
     }
 }
 
@@ -93,7 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['upload_picture']) &&
             $stmt->execute();
             $profile = $stmt->get_result()->fetch_assoc();
         } else {
-            $errors[] = "DB Error: " . $upd->error;
+            log_db_error('admin_profile_update', $upd->error);
+            $errors[] = "Failed to update profile. Please try again.";
         }
     }
 }
@@ -139,7 +124,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
                         $_POST['new_password'] = '';
                         $_POST['confirm_password'] = '';
                     } else {
-                        $errors[] = "DB Error: " . $updPass->error;
+                        log_db_error('admin_password_change', $updPass->error);
+                        $errors[] = "Failed to update password. Please try again.";
                     }
                 }
             }
@@ -182,7 +168,7 @@ require_once __DIR__ . '/../inc/header.php';
             $profilePic = !empty($profile['profile_picture']) ? $profile['profile_picture'] : null;
             $defaultPic = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="75" fill="#dee2e6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="60" fill="#6c757d">' . strtoupper(substr($profile['full_name'] ?? 'U', 0, 1)) . '</text></svg>');
             ?>
-            <img id="profileImagePreview" src="<?= $profilePic ? esc('/elog_barangay/public/' . $profilePic) : $defaultPic ?>" 
+            <img id="profileImagePreview" src="<?= $profilePic ? esc(public_url($profilePic)) : $defaultPic ?>" 
                  alt="Profile Picture" 
                  class="rounded-circle border profile-picture-xl">
             <div id="uploadOverlay" class="position-absolute top-0 start-0 w-100 h-100 rounded-circle d-none align-items-center justify-content-center upload-overlay">
@@ -285,7 +271,7 @@ require_once __DIR__ . '/../inc/header.php';
       $profilePic = !empty($profile['profile_picture']) ? $profile['profile_picture'] : null;
       $defaultPic = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="#dee2e6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="50" fill="#6c757d">' . strtoupper(substr($profile['full_name'] ?? 'U', 0, 1)) . '</text></svg>');
       ?>
-      <img src="<?= $profilePic ? esc('/elog_barangay/public/' . $profilePic) : $defaultPic ?>" 
+      <img src="<?= $profilePic ? esc(public_url($profilePic)) : $defaultPic ?>" 
            alt="Profile Picture" 
            class="rounded-circle border mb-3 profile-picture-lg">
       <h5 class="mb-1"><?= esc($profile['full_name']) ?></h5>

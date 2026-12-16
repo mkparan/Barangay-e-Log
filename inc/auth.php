@@ -4,6 +4,10 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/functions.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -26,7 +30,8 @@ function admin_login($username, $password) {
             return false;
         }
 
-        if (password_verify($password, $row['password_hash'])) {
+        if (!empty($row['password_hash']) && password_verify($password, $row['password_hash'])) {
+            session_regenerate_id(true);
             $_SESSION['user'] = [
                 'user_id' => $row['user_id'],
                 'username' => $row['username'],
@@ -73,7 +78,7 @@ function admin_logout() {
  **********************************************/
 function require_admin() {
     if (empty($_SESSION['user'])) {
-        header('Location: /elog_barangay/admin/login.php?err=auth');
+        header('Location: ' . admin_url('login.php?err=auth'));
         exit;
     }
 }
@@ -84,7 +89,7 @@ function require_admin() {
  **********************************************/
 function require_citizen() {
     if (empty($_SESSION['citizen'])) {
-        header('Location: /elog_barangay/public/login.php?err=auth');
+        header('Location: ' . public_url('login.php?err=auth'));
         exit;
     }
     
@@ -98,7 +103,7 @@ function require_citizen() {
         // Check if account is banned
         if (!$row['is_active']) {
             unset($_SESSION['citizen']);
-            header('Location: /elog_barangay/public/login.php?err=banned');
+            header('Location: ' . public_url('login.php?err=banned'));
             exit;
         }
         // Update session with latest verification status
@@ -112,7 +117,7 @@ function require_citizen() {
  **********************************************/
 function redirect_if_citizen_logged_in() {
     if (!empty($_SESSION['citizen'])) {
-        header('Location: /elog_barangay/public/dashboard.php');
+        header('Location: ' . public_url('dashboard.php'));
         exit;
     }
 }
@@ -123,7 +128,7 @@ function redirect_if_citizen_logged_in() {
  **********************************************/
 function redirect_if_admin_logged_in() {
     if (!empty($_SESSION['user'])) {
-        header('Location: /elog_barangay/admin/index.php');
+        header('Location: ' . admin_url('index.php'));
         exit;
     }
 }
@@ -134,7 +139,7 @@ function redirect_if_admin_logged_in() {
  **********************************************/
 function block_citizen_from_admin() {
     if (!empty($_SESSION['citizen'])) {
-        header('Location: /elog_barangay/public/dashboard.php?err=no_access');
+        header('Location: ' . public_url('dashboard.php?err=no_access'));
         exit;
     }
 }
@@ -145,7 +150,7 @@ function block_citizen_from_admin() {
  **********************************************/
 function block_admin_from_citizen() {
     if (!empty($_SESSION['user'])) {
-        header('Location: /elog_barangay/admin/index.php?err=no_access');
+        header('Location: ' . admin_url('index.php?err=no_access'));
         exit;
     }
 }

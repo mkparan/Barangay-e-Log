@@ -9,7 +9,7 @@ block_citizen_from_admin();
 
 // Only admin role can access this page
 if (empty($_SESSION['user']) || $_SESSION['user']['role'] !== 'admin') {
-    header('Location: /elog_barangay/admin/index.php?err=no_access');
+    header('Location: ' . admin_url('index.php?err=no_access'));
     exit;
 }
 
