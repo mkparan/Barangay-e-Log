@@ -113,8 +113,7 @@ require_once __DIR__ . '/../inc/header.php';
               <div class="d-flex align-items-center">
                 <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                      alt="Profile" 
-                     class="rounded-circle me-2" 
-                     class="profile-picture-md">
+                     class="rounded-circle me-2 profile-picture-md">
                 <span><?= esc($a['first_name'].' '.$a['last_name']) ?></span>
               </div>
             </td>

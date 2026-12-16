@@ -124,8 +124,7 @@ $presentCount = count($presentNow);
                 <?php if (!empty($a['image'])): ?>
                   <img src="<?= esc(public_url($a['image'])) ?>" 
                        alt="<?= esc($a['title']) ?>" 
-                       class="img-fluid rounded mb-3 w-100" 
-                       class="announcement-image">
+                       class="img-fluid rounded mb-3 w-100 announcement-image">
                 <?php endif; ?>
                 <div class="d-flex justify-content-between align-items-start mb-2">
                   <h6 class="mb-0 fw-bold flex-grow-1"><?= esc($a['title']) ?></h6>

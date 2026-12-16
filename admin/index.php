@@ -631,8 +631,7 @@ if ($pendingStmt) {
                     <div class="d-flex align-items-center">
                       <img src="<?= $citizenPic ? esc(public_url($citizenPic)) : $defaultPic ?>" 
                            alt="Profile" 
-                           class="rounded-circle me-2" 
-                           class="profile-picture-sm">
+                           class="rounded-circle me-2 profile-picture-sm">
                       <span><?= esc(!empty($p['first_name']) ? $p['first_name'].' '.$p['last_name'] : ($p['walkin_name'] ?? 'Walk-In Guest')) ?></span>
                     </div>
                   </td>

@@ -102,8 +102,7 @@ foreach ($appointments as $appt) {
               <?php if (!empty($a['image'])): ?>
                 <img src="<?= esc(public_url($a['image'])) ?>" 
                      alt="<?= esc($a['title']) ?>" 
-                     class="img-fluid rounded mb-3 w-100" 
-                     class="announcement-image clickable"
+                     class="img-fluid rounded mb-3 w-100 announcement-image clickable"
                      data-bs-toggle="modal"
                      data-bs-target="#announcementModal<?= $a['announcement_id'] ?>">
               <?php endif; ?>
@@ -135,8 +134,7 @@ foreach ($appointments as $appt) {
                         <div class="mb-4">
                           <img src="<?= esc(public_url($a['image'])) ?>" 
                                alt="<?= esc($a['title']) ?>" 
-                               class="img-fluid rounded w-100" 
-                               class="announcement-image-modal">
+                               class="img-fluid rounded w-100 announcement-image-modal">
                         </div>
                       <?php endif; ?>
                       <div class="announcement-body">

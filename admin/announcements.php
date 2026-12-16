@@ -186,8 +186,7 @@ require_once __DIR__ . '/../inc/header.php';
               <?php if (!empty($a['image'])): ?>
                 <img src="<?= esc(public_url($a['image'])) ?>" 
                      alt="<?= esc($a['title']) ?>" 
-                     class="img-fluid rounded mb-2 w-100" 
-                     class="announcement-image">
+                     class="img-fluid rounded mb-2 w-100 announcement-image">
               <?php endif; ?>
               <div class="d-flex justify-content-between align-items-start mb-2">
                 <div class="flex-grow-1">
