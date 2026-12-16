@@ -1,6 +1,9 @@
 <?php
 // inc/config.php
-// Database and application configuration loaded from environment variables with safe defaults.
+// Database and application configuration loaded from environment variables.
+// Automatically detects Docker vs local XAMPP when environment variables are not set.
+
+$isDocker = file_exists('/.dockerenv');
 
 $dbHost = getenv('DB_HOST');
 $dbName = getenv('DB_NAME');
@@ -8,7 +11,7 @@ $dbUser = getenv('DB_USER');
 $dbPass = getenv('DB_PASS');
 $dbPort = getenv('DB_PORT');
 
-define('DB_HOST', ($dbHost !== false && $dbHost !== '') ? $dbHost : 'db');
+define('DB_HOST', ($dbHost !== false && $dbHost !== '') ? $dbHost : ($isDocker ? 'db' : 'localhost'));
 define('DB_NAME', ($dbName !== false && $dbName !== '') ? $dbName : 'elog_barangay');
 define('DB_USER', ($dbUser !== false && $dbUser !== '') ? $dbUser : 'root');
 define('DB_PASS', ($dbPass !== false) ? $dbPass : '');

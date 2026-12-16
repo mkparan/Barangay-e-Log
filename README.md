@@ -64,7 +64,8 @@ Barangay-e-Log/
 │   ├── footer.php          # Shared HTML footer & theme/splash scripts
 │   ├── functions.php       # URL helpers, audit_log(), esc(), handle_image_upload()
 │   ├── header.php          # Shared navbar & asset links
-│   └── setup_admin.php     # One-time initial admin creation script
+│   ├── session.php         # Centralized secure session initialization
+│   └── setup_admin.php     # CLI-only one-time initial admin creation script
 ├── public/
 │   ├── assets/             # Bootstrap CSS/JS, main.css, logo, announcement images
 │   └── uploads/profiles/   # Citizen & admin profile pictures
@@ -142,11 +143,10 @@ docker compose version
    docker compose ps
    ```
 5. **Initialize the default admin account (first-time setup only):**
-   Visit `http://localhost:8080/inc/setup_admin.php`? **No** — `/inc/` is blocked from direct HTTP access for security. Instead, run the setup script once inside the `web` container:
+   `inc/setup_admin.php` is CLI-only (HTTP requests return `403 Forbidden`), requires `ADMIN_PASSWORD` (minimum 12 characters), never prints the password, and skips if an admin already exists:
    ```bash
-   docker compose exec web php /var/www/html/inc/setup_admin.php
+   docker compose exec -e ADMIN_PASSWORD="YourStrongAdminPassword123!" web php /var/www/html/inc/setup_admin.php
    ```
-   *(Default seeded credentials in `inc/setup_admin.php`: `admin` / `AdminPass123!` — change the password immediately after logging in.)*
 
 ---
 
@@ -194,7 +194,7 @@ docker compose down
 ## 12. How Database & Upload Persistence Works
 
 - **MySQL Data (`db_data` volume):** Mounted at `/var/lib/mysql`. On first boot, MySQL 8.0 executes `schema.sql` from `/docker-entrypoint-initdb.d/01-schema.sql`. On subsequent restarts or `docker compose down` + `docker compose up -d`, existing data is preserved and `schema.sql` is **not** re-run.
-- **Uploaded Files (`uploads_profiles` and `uploads_announcements` volumes):** Mounted at `/var/www/html/public/uploads/profiles` and `/var/www/html/public/assets/images/announcements` so profile pictures and announcement images survive container recreation.
+- **Uploaded Files (`uploads_profiles` and `uploads_announcements` volumes):** Mounted at `/var/www/html/public/uploads/profiles` and `/var/www/html/public/assets/images/announcements` so profile pictures and announcement images survive container recreation. On first volume creation, Docker seeds each volume with the existing files in that directory from the image; subsequent image rebuilds will not overwrite an existing volume's contents. Static assets such as `public/assets/images/logo.png` live outside the volume mounts and are never masked.
 
 ---
 
@@ -306,7 +306,7 @@ flowchart LR
 
 ## 16. Database Architecture
 
-The MySQL 8.0 database (`elog_barangay`, `utf8mb4`, `InnoDB`) contains 9 core tables with foreign key constraints:
+The MySQL 8.0 database (`elog_barangay`, `utf8mb4`, `InnoDB`) contains 10 core tables with foreign key constraints:
 - `users` (officials/admins)
 - `citizens` (CIN-based citizen accounts with `password_hash`, `is_verified`, `is_active`, `profile_picture`)
 - `announcements` (with `image`, `is_published`, `publish_at`, `expire_at`, FK `posted_by -> users`)

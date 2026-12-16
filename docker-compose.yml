@@ -9,9 +9,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: ${DB_NAME:-elog_barangay}
-      DB_USER: ${DB_USER:-elog_user}
-      DB_PASS: ${DB_PASS:-elog_password}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASS: ${DB_PASS:?Set DB_PASS in .env}
       BASE_URL: ${BASE_URL:-}
     volumes:
       - uploads_profiles:/var/www/html/public/uploads/profiles
@@ -27,10 +27,10 @@ services:
     image: mysql:8.0
     container_name: barangay_elog_db
     environment:
-      MYSQL_DATABASE: ${DB_NAME:-elog_barangay}
-      MYSQL_USER: ${DB_USER:-elog_user}
-      MYSQL_PASSWORD: ${DB_PASS:-elog_password}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_DATABASE: ${DB_NAME:?Set DB_NAME in .env}
+      MYSQL_USER: ${DB_USER:?Set DB_USER in .env}
+      MYSQL_PASSWORD: ${DB_PASS:?Set DB_PASS in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
     volumes:
       - db_data:/var/lib/mysql
       - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
