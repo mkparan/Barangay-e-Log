@@ -98,17 +98,17 @@ Copy `.env.example` to `.env` before starting the containers:
 cp .env.example .env
 ```
 
-Edit `.env` with your desired credentials (never commit `.env` to Git):
+> **Important:** `DB_NAME`, `DB_USER`, `DB_PASS`, and `MYSQL_ROOT_PASSWORD` are **required** in `.env` and have **no default passwords** in `docker-compose.yml`. Replace every `REPLACE_WITH_` placeholder in `.env` before starting Docker Compose. A preflight check in the `web` container will refuse to start if any required credential is empty or still uses a `REPLACE_WITH_` placeholder. Never commit `.env` to Git.
 
-| Variable | Description | Docker Default |
+| Variable | Description | Requirement / Setting |
 | :--- | :--- | :--- |
-| `DB_HOST` | Database service hostname | `db` |
-| `DB_PORT` | MySQL port | `3306` |
-| `DB_NAME` | Database name | `elog_barangay` |
-| `DB_USER` | Application MySQL user | `elog_user` |
-| `DB_PASS` | Application MySQL password | `change_this_db_password` |
-| `MYSQL_ROOT_PASSWORD` | MySQL root password | `change_this_root_password` |
-| `BASE_URL` | Empty (`""`) for Docker root, or `/elog_barangay` for XAMPP subfolder | `""` |
+| `DB_HOST` | Database service hostname | Set to `db` in `docker-compose.yml` (`localhost` for XAMPP) |
+| `DB_PORT` | MySQL port | `3306` in `docker-compose.yml` |
+| `DB_NAME` | Database name | **Required in `.env`** (e.g., `elog_barangay`) |
+| `DB_USER` | Application MySQL user | **Required in `.env`** (e.g., `elog_user`) |
+| `DB_PASS` | Application MySQL password | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
+| `MYSQL_ROOT_PASSWORD` | MySQL root password | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
+| `BASE_URL` | Empty (`""`) for Docker root, or `/elog_barangay` for XAMPP subfolder | Optional (`""` default in Compose) |
 
 ---
 
@@ -125,24 +125,31 @@ docker compose version
 
 ## 8. How to Build and Run the Project
 
-1. **Clone and switch to the containerization branch (if applicable):**
+1. **Clone the repository and checkout the `docker-containerization` branch:**
    ```bash
    git clone https://github.com/mkparan/Barangay-e-Log.git
    cd Barangay-e-Log
+   git checkout docker-containerization
    ```
 2. **Create `.env` from `.env.example`:**
    ```bash
    cp .env.example .env
    ```
-3. **Build and start the containers:**
+3. **Edit `.env`:**
+   Open `.env` and replace every `REPLACE_WITH_` placeholder (`DB_PASS`, `MYSQL_ROOT_PASSWORD`, and optionally `ADMIN_PASSWORD`) with strong, unique passwords.
+4. **Validate the Docker Compose configuration:**
+   ```bash
+   docker compose config
+   ```
+5. **Build and start the containers:**
    ```bash
    docker compose up --build -d
    ```
-4. **Verify running containers and health status:**
+6. **Verify running containers and health status:**
    ```bash
    docker compose ps
    ```
-5. **Initialize the default admin account (first-time setup only):**
+7. **Initialize the default admin account (first-time setup only):**
    `inc/setup_admin.php` is CLI-only (HTTP requests return `403 Forbidden`), requires `ADMIN_PASSWORD` (minimum 12 characters), never prints the password, and skips if an admin already exists:
    ```bash
    docker compose exec -e ADMIN_PASSWORD="YourStrongAdminPassword123!" web php /var/www/html/inc/setup_admin.php

@@ -13,8 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Enable Apache modules required for .htaccess rules and security headers
 RUN a2enmod rewrite headers
 
-# Copy custom PHP configuration
+# Copy custom PHP configuration and preflight entrypoint
 COPY docker/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
+COPY docker/entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Allow .htaccess overrides in /var/www/html
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
@@ -33,3 +36,6 @@ RUN mkdir -p /var/www/html/public/uploads/profiles \
     /var/www/html/public/assets/images/announcements
 
 EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["apache2-foreground"]

@@ -45,7 +45,7 @@ services:
     restart: unless-stopped
 
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: phpmyadmin:5.2.1-apache
     container_name: barangay_elog_pma
     ports:
       - "127.0.0.1:8081:80"
