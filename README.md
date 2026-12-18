@@ -7,6 +7,7 @@ A PHP 8.2 + MySQL 8.0 web application for digitizing barangay hall operations �
 ## 1. Project Overview
 
 The **Barangay e-Log System** replaces manual barangay logbooks with a dual-portal web application:
+
 - **Citizen Portal (`public/`)**: Citizens register with their Barangay ID (CIN), log in, manage their profile and photo, view announcements and currently present officials, book appointments, and track history.
 - **Admin & Official Portal (`admin/`)**: Barangay officials and administrators manage appointments (approve, decline, reschedule, complete), walk-in queues, availability slots, citizen verification/bans/password resets, official accounts, duty rosters, attendance check-in/out, announcements, and audit logs.
 
@@ -15,6 +16,7 @@ The **Barangay e-Log System** replaces manual barangay logbooks with a dual-port
 ## 2. System Features
 
 ### Citizen Module
+
 - Homepage with active announcements and real-time present officials
 - Citizen registration with password hashing (`password_hash()`)
 - Citizen login (`password_verify()`) and logout
@@ -23,6 +25,7 @@ The **Barangay e-Log System** replaces manual barangay logbooks with a dual-port
 - Walk-in kiosk mode (`public/walkin.php`)
 
 ### Admin & Official Module
+
 - Role-based access control (`admin`, `official`, `secretary`, `sk_official`, `captain`)
 - Analytics dashboard (appointment counts, official performance, processing time)
 - Appointment management (approve, decline, reschedule, complete, queue numbering)
@@ -37,14 +40,14 @@ The **Barangay e-Log System** replaces manual barangay logbooks with a dual-port
 
 ## 3. Technologies Used
 
-| Layer | Technology |
-| :--- | :--- |
-| **Backend** | PHP 8.2 (Apache `mod_php`), MySQLi (`mysqlnd`), GD extension |
-| **Database** | MySQL 8.0 (`utf8mb4` / `InnoDB`) |
-| **Frontend** | HTML5, CSS3, Bootstrap 5 (local), Bootstrap Icons, Vanilla JS |
-| **Containerization** | Docker, Docker Compose (v2) |
-| **DB Admin (Optional)** | phpMyAdmin |
-| **Design Pattern** | Singleton (`inc/Database.php`) |
+| Layer                   | Technology                                                    |
+| :---------------------- | :------------------------------------------------------------ |
+| **Backend**             | PHP 8.2 (Apache `mod_php`), MySQLi (`mysqlnd`), GD extension  |
+| **Database**            | MySQL 8.0 (`utf8mb4` / `InnoDB`)                              |
+| **Frontend**            | HTML5, CSS3, Bootstrap 5 (local), Bootstrap Icons, Vanilla JS |
+| **Containerization**    | Docker, Docker Compose (v2)                                   |
+| **DB Admin (Optional)** | phpMyAdmin                                                    |
+| **Design Pattern**      | Singleton (`inc/Database.php`)                                |
 
 ---
 
@@ -86,7 +89,7 @@ Barangay-e-Log/
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (includes Docker Engine and Docker Compose v2)
 - Git (to clone the repository)
-- *(Optional for non-Docker local dev)* XAMPP / Apache + PHP 8.2 + MySQL 8.0
+- _(Optional for non-Docker local dev)_ XAMPP / Apache + PHP 8.2 + MySQL 8.0
 
 ---
 
@@ -100,15 +103,15 @@ cp .env.example .env
 
 > **Important:** `DB_NAME`, `DB_USER`, `DB_PASS`, and `MYSQL_ROOT_PASSWORD` are **required** in `.env` and have **no default passwords** in `docker-compose.yml`. Replace every `REPLACE_WITH_` placeholder in `.env` before starting Docker Compose. A preflight check in the `web` container will refuse to start if any required credential is empty or still uses a `REPLACE_WITH_` placeholder. Never commit `.env` to Git.
 
-| Variable | Description | Requirement / Setting |
-| :--- | :--- | :--- |
-| `DB_HOST` | Database service hostname | Set to `db` in `docker-compose.yml` (`localhost` for XAMPP) |
-| `DB_PORT` | MySQL port | `3306` in `docker-compose.yml` |
-| `DB_NAME` | Database name | **Required in `.env`** (e.g., `elog_barangay`) |
-| `DB_USER` | Application MySQL user | **Required in `.env`** (e.g., `elog_user`) |
-| `DB_PASS` | Application MySQL password | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
-| `MYSQL_ROOT_PASSWORD` | MySQL root password | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
-| `BASE_URL` | Empty (`""`) for Docker root, or `/elog_barangay` for XAMPP subfolder | Optional (`""` default in Compose) |
+| Variable              | Description                                                           | Requirement / Setting                                             |
+| :-------------------- | :-------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| `DB_HOST`             | Database service hostname                                             | Set to `db` in `docker-compose.yml` (`localhost` for XAMPP)       |
+| `DB_PORT`             | MySQL port                                                            | `3306` in `docker-compose.yml`                                    |
+| `DB_NAME`             | Database name                                                         | **Required in `.env`** (e.g., `elog_barangay`)                    |
+| `DB_USER`             | Application MySQL user                                                | **Required in `.env`** (e.g., `elog_user`)                        |
+| `DB_PASS`             | Application MySQL password                                            | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
+| `MYSQL_ROOT_PASSWORD` | MySQL root password                                                   | **Required in `.env`** — must replace `REPLACE_WITH_` placeholder |
+| `BASE_URL`            | Empty (`""`) for Docker root, or `/elog_barangay` for XAMPP subfolder | Optional (`""` default in Compose)                                |
 
 ---
 
@@ -219,7 +222,9 @@ docker compose up --build -d
 ## 14. Singleton Design Pattern Implementation (IT 120)
 
 ### Overview
+
 The `Database` class (`inc/Database.php`) implements the **Singleton Design Pattern** to centralize MySQLi connection management:
+
 - **Private static `$instance`**: Holds the single `Database` instance for the current PHP request.
 - **Private `__construct()`**: Opens the MySQLi connection using environment-configured constants (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, `DB_PORT`) and sets `utf8mb4` charset. Errors are logged via `error_log()` without leaking credentials.
 - **Private `__clone()` & `__wakeup()`**: Prevents duplicating the instance.
@@ -314,6 +319,7 @@ flowchart LR
 ## 16. Database Architecture
 
 The MySQL 8.0 database (`elog_barangay`, `utf8mb4`, `InnoDB`) contains 10 core tables with foreign key constraints:
+
 - `users` (officials/admins)
 - `citizens` (CIN-based citizen accounts with `password_hash`, `is_verified`, `is_active`, `profile_picture`)
 - `announcements` (with `image`, `is_published`, `publish_at`, `expire_at`, FK `posted_by -> users`)
@@ -335,7 +341,3 @@ The MySQL 8.0 database (`elog_barangay`, `utf8mb4`, `InnoDB`) contains 10 core t
 - **Legacy citizen account cannot log in:** Accounts with empty `password_hash` are blocked from passwordless login. Have an admin reset the citizen's password in **Manage Citizens** (`admin/citizens.php`).
 
 ---
-
-## Limitations
-- Docker runtime tests could not be executed in the authoring environment because Docker Desktop and PHP CLI were not installed; run `docker compose up --build -d` and verify the Citizen and Admin checklists in a Docker-enabled environment.
-- Bootstrap Icons are loaded via CDN (`cdn.jsdelivr.net`); an internet connection is required for icons unless downloaded locally to `public/assets/fonts/bootstrap-icons/`.
